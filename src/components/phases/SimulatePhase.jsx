@@ -179,7 +179,7 @@ function CelebrationScreen({ onComplete }) {
         onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.06)'}
         onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
       >
-        🎮 Go to Play Phase →
+        🎮 Let's Practice →
       </button>
     </div>
   );
@@ -254,6 +254,16 @@ export default function SimulatePhase({
     onSetStation(currentStation + 1);
   };
 
+  const handleSkipStation = () => {
+    stopNarration();
+    // Mark station as done so progress is recorded, then advance
+    onCompleteStation(currentStation, false);
+    setCurrentStationDone(false);
+    if (currentStation < STATIONS.length - 1) {
+      onSetStation(currentStation + 1);
+    }
+  };
+
   if (allDone) {
     return (
       <div style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '24px 16px' }}>
@@ -274,7 +284,7 @@ export default function SimulatePhase({
 
   return (
     <div style={{
-    width: '100%', maxWidth: 900, margin: '0 auto',
+      width: '100%', maxWidth: 900, margin: '0 auto',
       display: 'flex', flexDirection: 'column', gap: 16,
       padding: '24px 20px 32px',
     }}>
@@ -394,7 +404,40 @@ export default function SimulatePhase({
             onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.06)'}
             onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
           >
-            {STATIONS[currentStation + 1]?.icon} Next Station →
+            {STATIONS[currentStation + 1]?.icon} Next Station &rarr;
+          </button>
+        </div>
+      )}
+
+      {/* Skip this station — always visible on all stations */}
+      {!currentStationDone && (
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <button
+            id={`skip-station-${currentStation}`}
+            onClick={handleSkipStation}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              background: 'rgba(255,255,255,0.06)',
+              border: '1.5px solid rgba(255,255,255,0.18)',
+              borderRadius: 999,
+              padding: '10px 24px',
+              fontFamily: "'Fredoka', sans-serif", fontSize: '0.95rem', fontWeight: 700,
+              color: 'rgba(255,255,255,0.55)',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.12)';
+              e.currentTarget.style.color = 'rgba(255,255,255,0.85)';
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.35)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+              e.currentTarget.style.color = 'rgba(255,255,255,0.55)';
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)';
+            }}
+          >
+            ⏭️ Skip this station &rarr;
           </button>
         </div>
       )}

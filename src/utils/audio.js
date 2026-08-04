@@ -27,6 +27,18 @@ export const think     = (text) => ({ text, style: 'thinking'    });
 export const celebrate = (text) => ({ text, style: 'celebration' });
 export const instruct  = (text) => ({ text, style: 'instruction' });
 
+/* ── Audio enabled flag — controlled from App via setAudioEnabled() ── */
+let _audioEnabled = true;
+
+export function setAudioEnabled(enabled) {
+  _audioEnabled = enabled;
+  if (!enabled) stopNarration();
+}
+
+export function isAudioEnabled() {
+  return _audioEnabled;
+}
+
 /* ── Queue state — a Symbol prevents stale queues from playing ─ */
 let currentQueueSym = null;
 let currentAudio    = null;
@@ -95,6 +107,7 @@ export function stopNarration() {
 export async function narrate(segments) {
   stopNarration(); // always stop previous before starting
 
+  if (!_audioEnabled) return; // muted — skip all narration
   if (!segments || segments.length === 0) return;
   // if (!API_KEY && Object.keys(audioMap).length === 0) return; // removed to allow fallback
 
@@ -155,6 +168,7 @@ export async function narrate(segments) {
 /* ── Instant Web Speech API feedback (no API key needed) ──── */
 // Used for short correct/wrong answer voice in Play Phase.
 export function speakFeedback(text) {
+  if (!_audioEnabled) return; // muted
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel(); // stop any current speech
   const utterance = new SpeechSynthesisUtterance(text);

@@ -158,7 +158,7 @@ export function playCorrectNarration() {
 
 export function playWrongNarration() {
   return [
-    cheer("Oops, wrong!"),
+    say("Oh no, that is incorrect! Try again."),
   ];
 }
 

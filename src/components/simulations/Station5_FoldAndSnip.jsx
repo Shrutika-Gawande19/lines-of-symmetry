@@ -14,9 +14,9 @@ if (typeof document !== 'undefined' && !document.getElementById(SID)) {
     @keyframes fs-pulse    { 0%,100%{opacity:1} 50%{opacity:0.5} }
     @keyframes fs-jiggle   { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
     @keyframes fs-confetti { 0%{transform:translateY(0) rotate(0) scale(1);opacity:1} 100%{transform:translateY(-120px) rotate(540deg) scale(0.2);opacity:0} }
-    @keyframes fs-glow-line{ 0%,100%{filter:drop-shadow(0 0 4px #8b5cf6)} 50%{filter:drop-shadow(0 0 16px #8b5cf6)} }
+    @keyframes fs-glow-line{ 0%,100%{filter:drop-shadow(0 0 6px #8b5cf6) drop-shadow(0 0 2px #fff)} 50%{filter:drop-shadow(0 0 20px #8b5cf6) drop-shadow(0 0 6px #c4b5fd)} }
     @keyframes fs-snip     { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-15deg) scale(1.1)} }
-    @keyframes fs-fold-in  { 0%{transform:scaleX(1)} 100%{transform:scaleX(0)} }
+    @keyframes fs-reveal   { from{opacity:0;transform:scaleX(0)} to{opacity:1;transform:scaleX(1)} }
   `;
   document.head.appendChild(s);
 }
@@ -274,13 +274,26 @@ export default function Station5_FoldAndSnip({ onComplete, onCorrect, onWrong })
   /* ─── Render SVG Contents ─── */
   const visibleCutPts = cutPoints.slice(0, Math.round(cutProgress * cutPoints.length));
 
-  // Build cut mask path (for unfold phase)
+  // Build the cut-out polygon path for the LEFT half:
+  // Closes from foldCenter top → along cut points → back to foldCenter bottom
   const buildCutMaskPath = (cx) => {
     if (cutPoints.length < 2) return '';
     const pts = cutPoints;
     return (
       `M ${cx} ${pts[0].y} ` +
       pts.map(p => `L ${p.x} ${p.y}`).join(' ') +
+      ` L ${cx} ${pts[pts.length - 1].y} Z`
+    );
+  };
+
+  // Mirror of the cut path for the RIGHT half:
+  // Reflects each cut-point x across foldCenter: mirroredX = 2*foldCenter - p.x
+  const buildMirrorCutMaskPath = (cx) => {
+    if (cutPoints.length < 2) return '';
+    const pts = cutPoints;
+    return (
+      `M ${cx} ${pts[0].y} ` +
+      pts.map(p => `L ${2 * cx - p.x} ${p.y}`).join(' ') +
       ` L ${cx} ${pts[pts.length - 1].y} Z`
     );
   };
@@ -413,42 +426,90 @@ export default function Station5_FoldAndSnip({ onComplete, onCorrect, onWrong })
 
           {/* ── UNFOLDING / UNFOLDED ── */}
           {isUnfoldPhase && (() => {
-            // unfoldProgress: 0 = fully folded, 1 = fully unfolded
-            // The right half unfolds (scaleX from -1 → 1)
-            const scale = -1 + 2 * unfoldProgress; // -1 → 1
+            // unfoldProgress: 0 = fully folded (right side still scaleX=-1)
+            //                  1 = fully unfolded (right side scaleX=+1)
+            const scale = -1 + 2 * unfoldProgress; // -1 → +1
             const hasCut = cutPoints.length > 1;
+            const isFullyOpen = unfoldProgress >= 0.98;
 
             return (
               <>
-                {/* Left half — has the cut-out */}
-                <rect x="0" y="0" width={foldCenter} height={PAPER_H} rx="4"
-                  fill={paperColor} mask={hasCut ? 'url(#cutMaskLeft)' : undefined} />
-
-                {/* Right half unfolding */}
-                <g transform={`translate(${foldCenter},0) scale(${scale},1) translate(${-foldCenter},0)`}>
-                  <rect x={foldCenter} y="0" width={flapW} height={PAPER_H} rx="4"
-                    fill={paperColor} style={{ filter: 'brightness(1.08)' }}
-                    mask={hasCut ? 'url(#cutMaskLeft)' : undefined}
-                  />
+                {/* ── LEFT HALF ──
+                    Always static. Has the cut-out punched through it.
+                    We render paper colour MINUS the cut polygon. */}
+                <g clipPath="url(#leftHalfClip)">
+                  {
+                    hasCut ? (
+                      // Paper with hole = filled rect that has an even-odd cut-out
+                      <path
+                        fillRule="evenodd"
+                        fill={paperColor}
+                        d={
+                          // Outer rectangle (left half)
+                          `M 0 0 L ${foldCenter} 0 L ${foldCenter} ${PAPER_H} L 0 ${PAPER_H} Z ` +
+                          // Inner cut-out (subtract)
+                          buildCutMaskPath(foldCenter)
+                        }
+                      />
+                    ) : (
+                      <rect x="0" y="0" width={foldCenter} height={PAPER_H} rx="4" fill={paperColor} />
+                    )
+                  }
                 </g>
 
-                {/* Glowing line of symmetry */}
-                {unfoldProgress >= 0.95 && (
+                {/* ── RIGHT HALF unfolding ──
+                    Animates from scaleX=-1 (folded over left) to scaleX=+1 (flat right).
+                    Mirror cut-out appears on this side. */}
+                <g transform={`translate(${foldCenter},0) scale(${scale},1) translate(${-foldCenter},0)`}
+                   style={{ transformOrigin: `${foldCenter}px 0px` }}>
+                  <g clipPath="url(#rightHalfClip)">
+                    {
+                      hasCut ? (
+                        <path
+                          fillRule="evenodd"
+                          fill={paperColor}
+                          style={{ filter: 'brightness(1.08)' }}
+                          d={
+                            // Outer rectangle (right half)
+                            `M ${foldCenter} 0 L ${PAPER_W} 0 L ${PAPER_W} ${PAPER_H} L ${foldCenter} ${PAPER_H} Z ` +
+                            // Inner cut-out: mirror of left-side cut, reflected across foldCenter
+                            buildMirrorCutMaskPath(foldCenter)
+                          }
+                        />
+                      ) : (
+                        <rect x={foldCenter} y="0" width={flapW} height={PAPER_H} rx="4"
+                          fill={paperColor} style={{ filter: 'brightness(1.08)' }} />
+                      )
+                    }
+                  </g>
+                </g>
+
+                {/* ── Glowing fold / symmetry line ── */}
+                {isFullyOpen && !round.isLopsided && (
                   <line
-                    x1={foldCenter} y1="0" x2={foldCenter} y2={PAPER_H}
+                    x1={foldCenter} y1="-10" x2={foldCenter} y2={PAPER_H + 10}
                     stroke="#8b5cf6" strokeWidth="4" strokeDasharray="10 5"
                     style={{ animation: 'fs-glow-line 1.5s infinite ease-in-out' }}
                   />
                 )}
 
-                {/* Asymmetric label for lopsided round */}
-                {unfoldProgress >= 0.95 && round.isLopsided && (
+                {/* ── Asymmetric labels for lopsided round ── */}
+                {isFullyOpen && round.isLopsided && (
                   <>
-                    <rect x="10" y="120" width={foldCenter - 20} height="30" rx="6" fill="rgba(239,68,68,0.7)" />
+                    <rect x="10" y="120" width={foldCenter - 20} height="30" rx="6" fill="rgba(239,68,68,0.75)" />
                     <text x={foldCenter / 2} y="140" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">LEFT SIDE</text>
-                    <rect x={foldCenter + 10} y="120" width={flapW - 20} height="30" rx="6" fill="rgba(239,68,68,0.7)" />
+                    <rect x={foldCenter + 10} y="120" width={flapW - 20} height="30" rx="6" fill="rgba(239,68,68,0.75)" />
                     <text x={foldCenter + flapW / 2} y="140" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">RIGHT SIDE</text>
                   </>
+                )}
+
+                {/* ── "Symmetry!" label on full open ── */}
+                {isFullyOpen && !round.isLopsided && (
+                  <g style={{ animation: 'fs-reveal 0.4s ease both' }}>
+                    <rect x={foldCenter - 70} y={PAPER_H - 42} width="140" height="28" rx="8" fill="rgba(139,92,246,0.85)" />
+                    <text x={foldCenter} y={PAPER_H - 22} textAnchor="middle" fill="white" fontSize="13" fontWeight="bold"
+                      fontFamily="'Fredoka', sans-serif">✨ Line of Symmetry!</text>
+                  </g>
                 )}
               </>
             );

@@ -13,13 +13,6 @@ const WORLD_THEMES = [
   { name: 'Mirror Basics', icon: '🪞' },
   { name: 'Fold & Match Lab', icon: '📄' },
   { name: 'Symmetry Spotter', icon: '🔍' },
-  { name: 'Line Counter', icon: '📊' },
-  { name: 'Shape Sorter', icon: '🔹' },
-  { name: "Nature's Symmetry", icon: '🦋' },
-  { name: 'Complete the Figure', icon: '🎨' },
-  { name: 'Symmetry or Not?', icon: '❓' },
-  { name: 'Draw the Line', icon: '✏️' },
-  { name: 'Symmetry Master', icon: '🏆' },
 ];
 
 export default function PlayPhase({ state, dispatch, onComplete }) {
@@ -74,7 +67,7 @@ export default function PlayPhase({ state, dispatch, onComplete }) {
     const newQ = currentQuestion + 1;
     if (newQ >= totalQ) {
       setShowWorldMap(true);
-      if (currentWorld >= 9) {
+      if (currentWorld >= WORLD_THEMES.length - 1) {
         onComplete();
       } else {
         dispatch({ type: 'NEXT_QUESTION' });
@@ -166,7 +159,7 @@ export default function PlayPhase({ state, dispatch, onComplete }) {
                 🎉 World {currentWorld + 1} Complete!
               </p>
               <StarRating stars={calcStars(worldScore)} large />
-              {currentWorld < 9 ? (
+              {currentWorld < WORLD_THEMES.length - 1 ? (
                 <button className="btn btn-primary" style={{ marginTop: '20px' }} onClick={() => setShowWorldMap(true)}>
                   Back to Map 🗺️
                 </button>

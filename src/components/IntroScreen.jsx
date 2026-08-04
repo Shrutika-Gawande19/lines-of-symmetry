@@ -4,7 +4,7 @@ const JOURNEY_ITEMS = [
   { icon: '🔍', label: 'Wonder', desc: 'The symmetry mystery!' },
   { icon: '📖', label: 'Story', desc: 'Maya and the Mirror Garden' },
   { icon: '🧪', label: 'Simulate', desc: 'Mirror, fold & draw' },
-  { icon: '🎮', label: 'Play', desc: 'Symmetry World Challenge' },
+  { icon: '🎮', label: 'Practice', desc: 'Symmetry World Challenge' },
   { icon: '📓', label: 'Reflect', desc: 'What did you learn?' },
 ];
 

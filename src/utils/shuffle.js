@@ -9,25 +9,15 @@ export function shuffleArray(arr) {
   return a;
 }
 
-// Pick `count` items from each question type, then shuffle the combined set
-export function generateSessionQuestions(bank, countPerType = 10) {
-  const byType = {};
-  bank.forEach(q => {
-    if (!byType[q.type]) byType[q.type] = [];
-    byType[q.type].push(q);
-  });
-
-  let session = [];
-  Object.values(byType).forEach(group => {
-    session = session.concat(shuffleArray(group).slice(0, countPerType));
-  });
-  return shuffleArray(session);
+// Shuffle the entire question bank
+export function generateSessionQuestions(bank) {
+  return shuffleArray(bank);
 }
 
-// Generate 10 questions per world (10 worlds = 100 questions total)
+// Generate 10 questions per world (3 worlds = 30 questions total)
 export function partitionIntoWorlds(questions) {
   const worlds = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 3; i++) {
     worlds.push(questions.slice(i * 10, i * 10 + 10));
   }
   return worlds;

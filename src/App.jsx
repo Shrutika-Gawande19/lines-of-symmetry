@@ -11,7 +11,7 @@ import ProgressMap from './components/ProgressMap';
 import { checkBadges } from './utils/badgeEngine';
 import { generateSessionQuestions, partitionIntoWorlds } from './utils/shuffle';
 import { questionBank } from './data/questionBank';
-import { stopNarration } from './utils/audio';
+import { stopNarration, setAudioEnabled } from './utils/audio';
 
 // ===== CONSTANTS =====
 export const PHASES = ['intro', 'wonder', 'story', 'simulate', 'play', 'reflect', 'complete'];
@@ -199,6 +199,11 @@ export default function App() {
     stopNarration();
     dispatch({ type: 'TOGGLE_AUDIO' });
   }, []);
+
+  // Sync audioEnabled state to the audio engine so narrate() respects mute
+  useEffect(() => {
+    setAudioEnabled(state.audioEnabled);
+  }, [state.audioEnabled]);
 
   const goHome = useCallback(() => {
     stopNarration();
