@@ -117,7 +117,7 @@ const PHRASES = [
   // Play & Reflect
   { text: "Welcome to the Symmetry Play Worlds! Select a world on the map to start your challenge!", style: 'statement' },
   { text: "Correct! Great job!", style: 'encouragement' },
-  { text: "Oops, wrong!", style: 'encouragement' },
+  { text: "That's incorrect.", style: 'statement' },
   
   { text: "Congratulations on completing the Lines of Symmetry learning module!", style: 'celebration' },
   { text: "You've discovered that a line of symmetry divides a shape into two identical mirror-image halves.", style: 'statement' },

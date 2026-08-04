@@ -158,7 +158,7 @@ export function playCorrectNarration() {
 
 export function playWrongNarration() {
   return [
-    say("Oh no, that is incorrect! Try again."),
+    say("That's incorrect."),
   ];
 }
 

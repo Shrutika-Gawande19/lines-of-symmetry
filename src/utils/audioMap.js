@@ -51,7 +51,7 @@ export const audioMap = {
   "Try again — you've got this!": "/assets/audio/audio_try_again_youve_got_this_45.mp3",
   "Welcome to the Symmetry Play Worlds! Select a world on the map to start your challenge!": "/assets/audio/audio_welcome_to_the_symmetry_play_worlds_select_a_world_on_the_ma_46.mp3",
   "Correct! Great job!": "/assets/audio/audio_correct_great_job_47.mp3",
-  "Oops, wrong!": "/assets/audio/audio_oops_wrong_48.mp3",
+  "That's incorrect.": "/assets/audio/audio_thats_incorrect_48.mp3",
   "Congratulations on completing the Lines of Symmetry learning module!": "/assets/audio/audio_congratulations_on_completing_the_lines_of_symmetry_learning_49.mp3",
   "You've discovered that a line of symmetry divides a shape into two identical mirror-image halves.": "/assets/audio/audio_youve_discovered_that_a_line_of_symmetry_divides_a_shape_int_50.mp3",
   "Shapes can have zero, one, two, many, or even infinite lines of symmetry.": "/assets/audio/audio_shapes_can_have_zero_one_two_many_or_even_infinite_lines_of__51.mp3",
